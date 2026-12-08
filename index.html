@@ -81,8 +81,12 @@
     .hud-score { margin-top: 2px; color: white; font-size: 25px; font-weight: 800; letter-spacing: .04em; font-variant-numeric: tabular-nums; text-shadow: 0 0 17px rgba(76, 222, 255, .4); }
     .hud-right { text-align: right; }
     .hud-best { color: #b5d8e6; font-size: 12px; font-weight: 700; }
-    .hud-level { position: absolute; left: 50%; transform: translateX(-50%); text-align: center; }
-    .hud-level-value { margin-top: 3px; color: var(--cyan); font-size: 15px; font-weight: 900; letter-spacing: .12em; text-shadow: 0 0 14px rgba(76,222,255,.55); }
+    .hud-level {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%); padding: 5px 11px 6px;
+      border: 1px solid rgba(102, 221, 255, .2); border-radius: 9px;
+      background: rgba(7, 21, 35, .82); text-align: center; white-space: nowrap;
+    }
+    .hud-level-value { margin-top: 3px; color: var(--cyan); font-size: 16px; font-weight: 900; letter-spacing: .12em; text-shadow: 0 0 14px rgba(76,222,255,.55); }
     .hud-level-value small { margin-left: 4px; color: #a9c5d4; font-size: 9px; letter-spacing: .12em; }
     .status-line { position: absolute; z-index: 2; left: 17px; bottom: 14px; display: flex; gap: 7px; align-items: center; color: #91adbd; font-size: 9px; letter-spacing: .12em; pointer-events: none; }
     .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #65f6cd; box-shadow: 0 0 10px #65f6cd; }
@@ -154,6 +158,7 @@
       .side-panel { display: grid; grid-template-columns: 1fr 1fr; }
       .panel-card { padding: 12px; }
       .panel-card:last-child { display: none; }
+      .sound-button#soundToggle { min-height: 44px; }
       .mobile-controls { display: flex; }
       .hud { top: 10px; left: 12px; right: 12px; }
       .hud-score { font-size: 21px; }
@@ -179,7 +184,7 @@
       .mission-value { font-size: 15px; }
       .overlay-card { padding: 18px 16px; }
       .footer span:last-child { text-align: right; }
-      .hud-level-value { font-size: 12px; }
+      .hud-level-value { font-size: 13px; }
       .control-button { width: 112px; height: 66px; }
     }
     @media (max-height: 500px) and (orientation: landscape) {
@@ -229,7 +234,7 @@
         <button class="pause-button" id="pauseButton" type="button" aria-label="Pause game" aria-pressed="false" hidden>Ⅱ PAUSE</button>
         <div class="hud">
           <div><div class="hud-label">SCORE</div><div class="hud-score" id="score">00000</div></div>
-          <div class="hud-level"><div class="hud-label">CURRENT LEVEL</div><div class="hud-level-value"><span id="levelNumber">01</span><small id="levelName">EASY</small></div></div>
+          <div class="hud-level" aria-label="Current level"><div class="hud-label">LEVEL</div><div class="hud-level-value"><span id="levelNumber">01</span><small id="levelName">EASY</small></div></div>
           <div class="hud-right"><div class="hud-label">BEST RUN</div><div class="hud-best" id="best">00000</div></div>
         </div>
         <div class="status-line"><span class="status-dot"></span><span id="status">CRYO SUIT ONLINE</span></div>
