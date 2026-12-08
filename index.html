@@ -172,6 +172,7 @@
       .brand-sub { font-size: 7px; letter-spacing: .12em; white-space: nowrap; }
       .sound-button { width: 34px; min-height: 34px; padding: 0; font-size: 0; }
       .sound-icon { font-size: 15px; }
+      .sound-button#soundToggle { width: 44px; min-height: 44px; }
       .top-actions { flex-shrink: 0; gap: 4px; }
       .side-panel { gap: 7px; }
       .panel-card { padding: 10px; }
@@ -217,7 +218,7 @@
       </div>
       <div class="top-actions">
         <button class="sound-button" id="fullscreenToggle" type="button" aria-pressed="false" aria-label="Enter fullscreen"><span class="sound-icon">⛶</span> FULLSCREEN</button>
-        <button class="sound-button" id="soundToggle" type="button" aria-pressed="true" aria-label="Toggle sound effects"><span class="sound-icon">◖</span> SFX ON</button>
+        <button class="sound-button" id="soundToggle" type="button" aria-pressed="true" aria-label="Toggle sound effects"><span class="sound-icon">🔊</span> SOUND ON</button>
         <button class="sound-button" id="musicToggle" type="button" aria-pressed="false" aria-label="Toggle background music"><span class="sound-icon">♫</span> MUSIC OFF</button>
       </div>
     </header>
@@ -440,7 +441,7 @@
       document.getElementById("soundToggle").addEventListener("click", function () {
         sfxEnabled = !sfxEnabled;
         this.setAttribute("aria-pressed", String(sfxEnabled));
-        this.innerHTML = '<span class="sound-icon">◖</span> SFX ' + (sfxEnabled ? "ON" : "OFF");
+        this.innerHTML = '<span class="sound-icon">' + (sfxEnabled ? "🔊" : "🔇") + "</span> SOUND " + (sfxEnabled ? "ON" : "OFF");
         if (sfxEnabled) tone(660, .12, "sine", .035, 1.4);
       });
       document.getElementById("musicToggle").addEventListener("click", function () { setMusic(!musicEnabled); });
