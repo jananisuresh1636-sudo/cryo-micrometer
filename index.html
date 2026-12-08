@@ -68,6 +68,15 @@
     .game-frame::after { content: ""; pointer-events: none; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 35px rgba(24, 155, 210, .08); }
     canvas { display: block; width: 100%; aspect-ratio: 900 / 560; touch-action: none; }
     .hud { position: absolute; z-index: 2; top: 15px; left: 17px; right: 17px; display: flex; align-items: flex-start; justify-content: space-between; pointer-events: none; }
+    .pause-button {
+      position: absolute; z-index: 2; top: 52px; right: 12px; min-width: 88px; min-height: 44px;
+      padding: 0 11px; border: 1px solid var(--line); border-radius: 9px;
+      background: rgba(13, 31, 49, .88); color: #b7d9e8; font-size: 10px; font-weight: 800;
+      letter-spacing: .08em; cursor: pointer; touch-action: manipulation;
+    }
+    .pause-button:hover { border-color: rgba(102, 241, 255, .65); color: white; }
+    .pause-button[hidden] { display: none; }
+    .pause-button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
     .hud-label { color: #8ba9ba; font-size: 9px; font-weight: 800; letter-spacing: .19em; }
     .hud-score { margin-top: 2px; color: white; font-size: 25px; font-weight: 800; letter-spacing: .04em; font-variant-numeric: tabular-nums; text-shadow: 0 0 17px rgba(76, 222, 255, .4); }
     .hud-right { text-align: right; }
@@ -216,6 +225,7 @@
     <section class="main-grid" aria-label="Cryo Micrometer game">
       <div class="game-frame">
         <canvas id="game" aria-label="Game area: move left and right to dodge falling ice and collect energy"></canvas>
+        <button class="pause-button" id="pauseButton" type="button" aria-label="Pause game" aria-pressed="false" hidden>Ⅱ PAUSE</button>
         <div class="hud">
           <div><div class="hud-label">SCORE</div><div class="hud-score" id="score">00000</div></div>
           <div class="hud-level"><div class="hud-label">CURRENT LEVEL</div><div class="hud-level-value"><span id="levelNumber">01</span><small id="levelName">EASY</small></div></div>
@@ -270,6 +280,7 @@
       var ctx = canvas.getContext("2d");
       var overlay = document.getElementById("overlay");
       var startButton = document.getElementById("startButton");
+      var pauseButton = document.getElementById("pauseButton");
       var scoreNode = document.getElementById("score");
       var bestNode = document.getElementById("best");
       var distanceNode = document.getElementById("distance");
@@ -279,6 +290,9 @@
       var W = 900;
       var H = 560;
       var state = "ready";
+      var pausedStatus = "";
+      var pausedAt = 0;
+      var pausedDuration = 0;
       var score = 0;
       var best = Number(localStorage.getItem("cryoMicrometerBest") || 0);
       var distance = 0;
@@ -500,6 +514,7 @@
         player.velocityX = 0;
         player.invuln = 0;
         state = "playing";
+        syncPauseButton();
         overlay.hidden = true;
         statusNode.textContent = "CONTAINMENT BREACH // MOVE";
         document.getElementById("overlayEyebrow").textContent = "PERSONNEL // FIELD TEST 07";
@@ -516,6 +531,7 @@
       function endGame() {
         clearHeldControls();
         state = "over";
+        syncPauseButton();
         statusNode.textContent = "SUIT SIGNAL LOST";
         tone(220, .65, "sawtooth", .055, .38);
         if (score > best) {
@@ -538,6 +554,7 @@
         keys.left = false;
         keys.right = false;
         state = "levelComplete";
+        syncPauseButton();
         statusNode.textContent = level === levels.length ? "ALL SECTORS STABLE" : "SECTOR " + level + " STABLE";
         tone(660, .35, "sine", .05, 1.5);
         burst(W / 2, H / 2, "#7cf5ff", 42);
@@ -568,16 +585,62 @@
         player.velocityX = 0;
         player.invuln = 1.2;
         state = "playing";
+        syncPauseButton();
         statusNode.textContent = "SECTOR " + level + " // " + currentLevel().name;
         overlay.hidden = true;
         updateHud();
       }
 
+      function syncPauseButton() {
+        var isPaused = state === "paused";
+        pauseButton.hidden = state !== "playing" && !isPaused;
+        pauseButton.textContent = isPaused ? "▶ RESUME" : "Ⅱ PAUSE";
+        pauseButton.setAttribute("aria-label", isPaused ? "Resume game" : "Pause game");
+        pauseButton.setAttribute("aria-pressed", String(isPaused));
+      }
+
+      function pauseGame() {
+        if (state !== "playing") return;
+        clearHeldControls();
+        pausedStatus = statusNode.textContent;
+        state = "paused";
+        pausedAt = performance.now();
+        syncPauseButton();
+        statusNode.textContent = "RUN PAUSED";
+        document.getElementById("overlayEyebrow").textContent = "PERSONNEL // FIELD TEST 07";
+        document.getElementById("overlayTitle").innerHTML = "RUN<br>PAUSED";
+        document.getElementById("overlayCopy").textContent = "Your run is on hold. Resume when you're ready.";
+        startButton.textContent = "RESUME RUN";
+        document.getElementById("overlayFoot").textContent = "YOUR PROGRESS IS SAFE";
+        overlay.hidden = false;
+      }
+
+      function resumeGame() {
+        if (state !== "paused") return;
+        pausedDuration += performance.now() - pausedAt;
+        lastTime = performance.now();
+        state = "playing";
+        syncPauseButton();
+        statusNode.textContent = pausedStatus;
+        overlay.hidden = true;
+      }
+
       function primaryAction() {
-        if (state === "levelComplete" && level < levels.length) startNextLevel();
-        else beginGame();
+        if (state === "paused") {
+          resumeGame();
+          return;
+        }
+        if (state === "levelComplete" && level < levels.length) {
+          startNextLevel();
+          return;
+        }
+        beginGame();
       }
       startButton.addEventListener("click", primaryAction);
+      pauseButton.addEventListener("click", function () {
+        if (state === "playing") pauseGame();
+        else if (state === "paused") resumeGame();
+      });
 
       function spawn() {
         var x = 70 + Math.random() * (W - 140);
@@ -853,9 +916,14 @@
       }
 
       function frame(time) {
+        if (state === "paused") {
+          draw(pausedAt - pausedDuration);
+          requestAnimationFrame(frame);
+          return;
+        }
         var dt = lastTime ? Math.min((time - lastTime) / 1000, .04) : 0;
         lastTime = time;
-        updateSnow(dt, time);
+        updateSnow(dt, time - pausedDuration);
         if (state === "playing") update(dt);
         else {
           for (var i = particles.length - 1; i >= 0; i--) {
@@ -864,12 +932,13 @@
             if (p.life <= 0) particles.splice(i, 1);
           }
         }
-        draw(time);
+        draw(time - pausedDuration);
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
 
       function setKey(key, down) {
+        if (down && state !== "playing") return;
         if (key === "ArrowLeft" || key.toLowerCase() === "a") {
           keyboardKeys.left = down;
           syncDirection("left");
