@@ -405,9 +405,9 @@
         </div>
         <div class="overlay" id="overlay">
           <div class="overlay-card">
-            <div class="eyebrow" id="overlayEyebrow">PERSONNEL // FIELD TEST 07</div>
-            <h1 id="overlayTitle">THE COLD<br>RUN</h1>
-            <p id="overlayCopy">The containment core is failing. Dodge falling ice, collect cryo cells, and survive the chamber.</p>
+            <div class="eyebrow" id="overlayEyebrow">CRYO MICROMETER // MAIN MENU</div>
+            <h1 id="overlayTitle">DEEP FREEZE<br>PROTOCOL</h1>
+            <p id="overlayCopy">Choose when to enter the chamber. Dodge falling ice, collect cryo cells, and survive all five sectors.</p>
             <div class="final-score" id="finalScore" hidden><span>FINAL SCORE</span><strong id="finalScoreValue"></strong></div>
             <div class="overlay-actions">
               <button class="primary-button" id="startButton" type="button">START GAME</button>
@@ -1027,7 +1027,7 @@
       function syncPauseButton() {
         pauseButton.hidden = state !== "playing";
         pauseRestartButton.hidden = state !== "paused";
-        mainMenuButton.hidden = state !== "paused" && state !== "over";
+        mainMenuButton.hidden = state !== "paused" && state !== "over" && state !== "levelComplete";
         pauseButton.textContent = "Ⅱ PAUSE";
         pauseButton.setAttribute("aria-label", "Pause game");
         pauseButton.setAttribute("aria-pressed", "false");
@@ -1081,7 +1081,7 @@
       }
 
       function returnToMainMenu() {
-        if (state !== "paused" && state !== "over") return;
+        if (state !== "paused" && state !== "over" && state !== "levelComplete") return;
         clearHeldControls();
         clearLevelTransition();
         stopMusic();
@@ -1115,9 +1115,9 @@
         player.invuln = 0;
         syncPauseButton();
         statusNode.textContent = "CRYO SUIT ONLINE";
-        document.getElementById("overlayEyebrow").textContent = "PERSONNEL // FIELD TEST 07";
-        document.getElementById("overlayTitle").innerHTML = "THE COLD<br>RUN";
-        document.getElementById("overlayCopy").textContent = "The containment core is failing. Dodge falling ice, collect cryo cells, and survive the chamber.";
+        document.getElementById("overlayEyebrow").textContent = "CRYO MICROMETER // MAIN MENU";
+        document.getElementById("overlayTitle").innerHTML = "DEEP FREEZE<br>PROTOCOL";
+        document.getElementById("overlayCopy").textContent = "Choose when to enter the chamber. Dodge falling ice, collect cryo cells, and survive all five sectors.";
         document.getElementById("overlayFoot").textContent = "MOVE: ← → / A / D  •  JUMP: SPACE / ↑";
         startButton.textContent = "START GAME";
         finalScore.hidden = true;

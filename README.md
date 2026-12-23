@@ -37,7 +37,7 @@ Each sector is cleared by reaching its distance target. Hazards fall faster and 
 | 4 | Hard | 330 m | Faster, more demanding hazard patterns |
 | 5 | Extreme | 360 m | The most challenging sector |
 
-Score carries forward between sectors. A new run can be started from the menu or by restarting after Game Over.
+Score carries forward between sectors. The opening screen acts as the main menu, and a new run can be started from it or by restarting after Game Over. The Main Menu button is also available after pausing or completing a sector.
 
 ## Mobile Compatibility
 
